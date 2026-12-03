@@ -300,7 +300,7 @@ form.addEventListener("submit", async function(e) {
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
+        if (!result.success) {
 
             showMessage(
                 result.message || "Đăng nhập thất bại!",
@@ -311,12 +311,9 @@ form.addEventListener("submit", async function(e) {
 
         }
 
-        if (!result.token || !result.user) {
+        if (!result.user) {
             throw new Error("Phản hồi đăng nhập không hợp lệ");
         }
-
-        // Lưu token và thông tin người dùng
-        // sessionStorage.setItem("token", result.token);
 
         sessionStorage.setItem(
             "user",
@@ -325,12 +322,7 @@ form.addEventListener("submit", async function(e) {
 
         showMessage("Đăng nhập thành công!", "success");
 
-        // Chuyển đến trang chính
-        //setTimeout(function() {
-
-            window.location.href = "dashboard.html";
-
-        //}, 500);
+        window.location.href = "dashboard.html";
 
     }
     catch (error) {
