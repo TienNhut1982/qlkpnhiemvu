@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng nhập - Quản lý kinh phí nhiệm vụ</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f3c78, #1769aa, #42a5d5);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-radius: 18px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+        }
+
+        .logo {
+            width: 76px;
+            height: 76px;
+            border-radius: 20px;
+            margin: 0 auto 20px;
+            background: #e7f2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173d70;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8793a5;
+            font-size: 13px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #34445a;
+            margin-bottom: 8px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #dce3ec;
+            border-radius: 9px;
+            padding: 0 45px 0 14px;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            transition: .2s;
+        }
+
+        input:focus {
+            border-color: #287bc2;
+            box-shadow: 0 0 0 3px rgba(40,123,194,.1);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 49px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(90deg, #1769aa, #268ed0);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-login:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-login:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .message {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .message.error {
+            display: block;
+            color: #c62828;
+            background: #ffebee;
+        }
+
+        .message.success {
+            display: block;
+            color: #187443;
+            background: #e8f5e9;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #a0a9b5;
+            margin-top: 28px;
+        }
+
+        @media(max-width: 480px) {
+            .login-container {
+                padding: 32px 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">📊</div>
+
+    <h2>QUẢN LÝ KINH PHÍ</h2>
+
+    <div class="subtitle">
+        HỆ THỐNG QUẢN LÝ NHIỆM VỤ
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <form id="loginForm">
+
+        <div class="form-group">
+            <label for="username">Tên đăng nhập</label>
+
+            <div class="input-box">
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Nhập tên đăng nhập"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Mật khẩu</label>
+
+            <div class="input-box">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Nhập mật khẩu"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="togglePassword"
+                    aria-label="Hiện mật khẩu"
+                >👁</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-login" id="btnLogin">
+            ĐĂNG NHẬP
+        </button>
+
+    </form>
+
+    <div class="footer">
+        © 2026 - HỆ THỐNG QUẢN LÝ KINH PHÍ NHIỆM VỤ
+    </div>
+
+</div>
+
+<script>
+
+const API_URL =
+    "https://login-worker.itnhut-vn.workers.dev/api/login";
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const btnLogin = document.getElementById("btnLogin");
+const passwordInput = document.getElementById("password");
+
+// Hiện / ẩn mật khẩu
+document.getElementById("togglePassword").onclick = function() {
+
+    const isPassword = passwordInput.type === "password";
+
+    passwordInput.type = isPassword ? "text" : "password";
+
+    this.textContent = isPassword ? "🙈" : "👁";
+
+};
+
+// Hiển thị thông báo
+function showMessage(text, type) {
+
+    message.textContent = text;
+    message.className = "message " + type;
+
+}
+
+// Xử lý đăng nhập
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const username =
+        document.getElementById("username").value.trim();
+
+    const password = passwordInput.value;
+
+    if (!username || !password) {
+
+        showMessage("Vui lòng nhập đầy đủ thông tin!", "error");
+        return;
+
+    }
+
+    btnLogin.disabled = true;
+    btnLogin.textContent = "ĐANG XÁC THỰC...";
+
+    message.className = "message";
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            showMessage(
+                result.message || "Đăng nhập thất bại!",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (!result.token || !result.user) {
+            throw new Error("Phản hồi đăng nhập không hợp lệ");
+        }
+
+        // Lưu token và thông tin người dùng
+        sessionStorage.setItem("token", result.token);
+
+        sessionStorage.setItem(
+            "user",
+            JSON.stringify(result.user)
+        );
+
+        showMessage("Đăng nhập thành công!", "success");
+
+        // Chuyển đến trang chính
+        setTimeout(function() {
+
+            window.location.href = "index.html";
+
+        }, 500);
+
+    }
+    catch (error) {
+
+        console.error("Login error:", error);
+
+        showMessage(
+            "Không thể kết nối máy chủ. Vui lòng thử lại!",
+            "error"
+        );
+
+    }
+    finally {
+
+        btnLogin.disabled = false;
+        btnLogin.textContent = "ĐĂNG NHẬP";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
