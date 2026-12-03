@@ -281,7 +281,7 @@ form.addEventListener("submit", async function(e) {
 
     message.className = "message";
 
-    try {
+    //try {
 
         const response = await fetch(API_URL, {
 
@@ -324,7 +324,7 @@ form.addEventListener("submit", async function(e) {
 
         window.location.href = "dashboard.html";
 
-    }
+    /*}
     catch (error) {
 
         console.error("Login error:", error);
@@ -340,7 +340,7 @@ form.addEventListener("submit", async function(e) {
         btnLogin.disabled = false;
         btnLogin.textContent = "ĐĂNG NHẬP";
 
-    }
+    }*/
 
 });
 
