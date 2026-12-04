@@ -233,7 +233,7 @@
 <script>
 
 const API_URL =
-    "https://login-worker.itnhut-vn.workers.dev/api/login";
+    "https://login.itnhut-vn.workers.dev/api/login";
 
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
@@ -316,7 +316,7 @@ form.addEventListener("submit", async function(e) {
         }
 
         // Lưu token và thông tin người dùng
-        // sessionStorage.setItem("token", result.token);
+        sessionStorage.setItem("token", result.token);
 
         sessionStorage.setItem(
             "user",
